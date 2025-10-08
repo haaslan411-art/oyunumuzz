@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bizim Hikayemiz ❤️</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: white;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .canvas-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #1a1a2e;
+        }
+
+        .overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.9);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            animation: fadeIn 0.5s ease-out;
+            backdrop-filter: blur(10px);
+        }
+
+        .overlay.hidden {
+            display: none;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                backdrop-filter: blur(0px);
+            }
+            to {
+                opacity: 1;
+                backdrop-filter: blur(10px);
+            }
+        }
+
+        @keyframes scaleIn {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+            }
+            50% {
+                box-shadow: 0 0 40px rgba(255, 105, 180, 0.8), 0 0 60px rgba(255, 105, 180, 0.6);
+            }
+        }
+
+        .story-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            max-width: 450px;
+            max-height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            animation: scaleIn 0.6s ease-out 0.2s both;
+        }
+
+        .story-text.celebration {
+            background: linear-gradient(135deg, rgba(255, 105, 180, 0.3) 0%, rgba(147, 51, 234, 0.3) 100%);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            animation: scaleIn 0.6s ease-out 0.2s both, glow 2s ease-in-out infinite;
+            font-size: 1.15rem;
+        }
+
+        .story-text::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .story-text::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        .story-text::-webkit-scrollbar-thumb {
+            background: rgba(255, 105, 180, 0.6);
+            border-radius: 10px;
+        }
+
+        .story-text::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 105, 180, 0.8);
+        }
+
+        button {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Courier New', monospace;
+            animation: scaleIn 0.6s ease-out 0.4s both, pulse 2s ease-in-out infinite;
+        }
+
+        .controls {
+            text-align: center;
+            font-size: 0.9rem;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .controls div {
+            margin: 5px 0;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 1rem;
+            opacity: 0.9;
+            font-style: italic;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            .subtitle {
+                font-size: 1rem;
+            }
+            .score {
+                font-size: 1.2rem;
+            }
+            .game-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1>Bizim Hikayemiz ❤️</h1>
+        <p class="subtitle">Sonsuz Bir Aşk Yolculuğu</p>
+        <div class="score" id="score">0 Kalp Toplandı</div>
+        
+        <div class="canvas-container">
+            <canvas id="gameCanvas" width="600" height="400"></canvas>
+            <div class="overlay" id="overlay">
+                <div class="story-text" id="storyText">
+                    Bir zamanlar iki kalp, sonsuz bir yolculuğa çıktı...<br>
+                    Birlikte topladıkları her kalp, aşklarını daha da güçlendirdi.
+                </div>
+                <button id="startButton">BAŞLAT ❤️</button>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div><strong>Klavye:</strong> Ok tuşları veya WASD ile hareket</div>
+            <div><strong>Mobil:</strong> Ekrana dokunup sürükleyin</div>
+        </div>
+
+        <p class="footer">İki kalp, bir yolculuk... Sonsuza kadar birlikte ❤️</p>
+    </div>
+
+    <script>
+        console.log('[v0] Game initializing...');
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const overlay = document.getElementById('overlay');
+        const startButton = document.getElementById('startButton');
+        const scoreElement = document.getElementById('score');
+        const storyText = document.getElementById('storyText');
+
+        const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || window.innerWidth < 768;
+        console.log('[v0] Mobile device detected:', isMobile);
+
+        if (isMobile) {
+            canvas.width = 400;
+            canvas.height = 300;
+        }
+
+        let gameStarted = false;
+        let score = 0;
+        let currentStoryIndex = 0;
+        let hasShownUnityMessage = false;
+        let hasShown100Hearts = false;
+        let celebrationParticles = [];
+        let isCelebrating = false;
+
+        // Game state
+        const player1 = { x: canvas.width * 0.42, y: canvas.height * 0.5, size: 20, color: '#4a9eff' };
+        const player2 = { x: canvas.width * 0.58, y: canvas.height * 0.5, size: 20, color: '#ff69b4' };
+        const hearts = [];
+        const stars = [];
+        const keys = {};
+
+        // Touch controls
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        // Story progression
+        const stories = [
+            { hearts: 0, text: 'Bir zamanlar iki kalp, sonsuz bir yolculuğa çıktı...<br>Birlikte topladıkları her kalp, aşklarını daha da güçlendirdi.' },
+            { hearts: 5, text: 'İlk buluşmamız... Gözlerine baktığımda zamanın durduğunu hissettim. ❤️' },
+            { hearts: 10, text: 'Seninle geçirdiğim her an, hayatımın en güzel anıları oldu. 💕' },
+            { hearts: 15, text: 'Ellerimiz birbirine değdiğinde, tüm dünya bizim oldu. ✨' },
+            { hearts: 20, text: 'Seninle her gün yeni bir macera, her an yeni bir mutluluk! 🌟' },
+            { hearts: 30, text: 'Seni seviyorum... Dünyanın en güzel kelimelerini bile yetersiz buluyorum. 💖' },
+            { hearts: 40, text: 'Seninle olmak, cennette olmak gibi... Sonsuza kadar! 🌈' },
+            { hearts: 100, text: '✨ 100 KALP TAMAMLANDI! ✨<br><br>💕 Seninle geçirdiğim her an bir mucize...<br><br>🌟 Sabah uyandığımda ilk düşündüğüm sen,<br>gece uyurken son hayal ettiğim sen...<br><br>💖 Gülüşün güneşimi aydınlatıyor,<br>dokunuşun kalbimi ısıtıyor.<br><br>🌈 Bu 100 kalp, sana olan sonsuz sevgimin<br>sadece başlangıcı!<br><br>❤️ Sonsuza kadar böyle, yan yana, el ele... 💕', celebration: true }
+        ];
+
+        const starCount = isMobile ? 20 : 50;
+        for (let i = 0; i < starCount; i++) {
+            stars.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                size: Math.random() * 2 + 1,
+                speed: Math.random() * 0.5 + 0.2
+            });
+        }
+
+        function createCelebrationParticles() {
+            celebrationParticles = [];
+            const particleCount = isMobile ? 40 : 100;
+            for (let i = 0; i < particleCount; i++) {
+                celebrationParticles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: Math.random() * 2 + 1,
+                    size: Math.random() * 15 + 10,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotationSpeed: (Math.random() - 0.5) * 0.2,
+                    type: Math.random() > 0.5 ? 'heart' : 'star'
+                });
+            }
+        }
+
+        function updateCelebrationParticles() {
+            celebrationParticles.forEach((particle, index) => {
+                particle.x += particle.vx;
+                particle.y += particle.vy;
+                particle.rotation += particle.rotationSpeed;
+                particle.vy += 0.1;
+
+                if (particle.y > canvas.height + 50) {
+                    celebrationParticles.splice(index, 1);
+                }
+            });
+
+            if (celebrationParticles.length === 0 && isCelebrating) {
+                isCelebrating = false;
+            }
+        }
+
+        function drawCelebrationParticles() {
+            celebrationParticles.forEach(particle => {
+                ctx.save();
+                ctx.translate(particle.x, particle.y);
+                ctx.rotate(particle.rotation);
+                
+                if (particle.type === 'heart') {
+                    drawHeart(0, 0, particle.size);
+                } else {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    for (let i = 0; i < 5; i++) {
+                        const angle = (i * 4 * Math.PI) / 5;
+                        const x = Math.cos(angle) * particle.size;
+                        const y = Math.sin(angle) * particle.size;
+                        if (i === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                ctx.restore();
+            });
+        }
+
+        // Spawn hearts
+        function spawnHeart() {
+            hearts.push({
+                x: Math.random() * (canvas.width - 30) + 15,
+                y: -20,
+                size: 15,
+                speed: 1 + Math.random() * 2
+            });
+        }
+
+        // Draw functions
+        function drawPixelCharacter(x, y, size, color) {
+            ctx.fillStyle = color;
+            ctx.fillRect(x - size/2, y - size/2, size, size);
+            ctx.fillStyle = 'white';
+            ctx.fillRect(x - size/4, y - size/4, size/6, size/6);
+            ctx.fillRect(x + size/12, y - size/4, size/6, size/6);
+        }
+
+        function drawHeart(x, y, size) {
+            ctx.fillStyle = '#ff1493';
+            ctx.beginPath();
+            ctx.moveTo(x, y + size/4);
+            ctx.bezierCurveTo(x, y, x - size/2, y - size/2, x - size/2, y + size/4);
+            ctx.bezierCurveTo(x - size/2, y + size/2, x, y + size, x, y + size);
+            ctx.bezierCurveTo(x, y + size, x + size/2, y + size/2, x + size/2, y + size/4);
+            ctx.bezierCurveTo(x + size/2, y - size/2, x, y, x, y + size/4);
+            ctx.fill();
+        }
+
+        function drawConnectionLine() {
+            const distance = Math.hypot(player1.x - player2.x, player1.y - player2.y);
+            
+            if (distance < 50) {
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.8)';
+                ctx.lineWidth = 3;
+            } else {
+                ctx.strokeStyle = 'rgba(255, 105, 180, 0.5)';
+                ctx.lineWidth = 2;
+            }
+            
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(player1.x, player1.y);
+            ctx.lineTo(player2.x, player2.y);
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawStars() {
+            stars.forEach(star => {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                ctx.fillRect(star.x, star.y, star.size, star.size);
+            });
+        }
+
+        function checkUnity() {
+            const distance = Math.hypot(player1.x - player2.x, player1.y - player2.y);
+            if (distance < 40 && !hasShownUnityMessage && score >= 3) {
+                hasShownUnityMessage = true;
+                showStory('💫 BİRLEŞTİK! 💫<br><br>İki kalp, tek bir ritimle atıyor...<br><br>Seninle yan yana olduğumda,<br>dünya daha güzel, hayat daha anlamlı.<br><br>Bu yakınlık, aramızdaki bağın<br>ne kadar güçlü olduğunun kanıtı.<br><br>Sonsuza kadar böyle, yan yana, el ele... 💕', true);
+            }
+        }
+
+        // Update game state
+        function update() {
+            if (!gameStarted) return;
+
+            const speed = 3;
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) {
+                player1.y = Math.max(player1.size, player1.y - speed);
+                player2.y = Math.max(player2.size, player2.y - speed);
+            }
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) {
+                player1.y = Math.min(canvas.height - player1.size, player1.y + speed);
+                player2.y = Math.min(canvas.height - player2.size, player2.y + speed);
+            }
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                player1.x = Math.max(player1.size, player1.x - speed);
+                player2.x = Math.max(player1.size, player2.x - speed);
+            }
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                player1.x = Math.min(canvas.width - player1.size, player1.x + speed);
+                player2.x = Math.min(canvas.width - player2.size, player2.x + speed);
+            }
+
+            checkUnity();
+
+            stars.forEach(star => {
+                star.y += star.speed;
+                if (star.y > canvas.height) {
+                    star.y = 0;
+                    star.x = Math.random() * canvas.width;
+                }
+            });
+
+            hearts.forEach((heart, index) => {
+                heart.y += heart.speed;
+
+                const dist1 = Math.hypot(player1.x - heart.x, player1.y - heart.y);
+                const dist2 = Math.hypot(player2.x - heart.x, player2.y - heart.y);
+
+                if (dist1 < player1.size + heart.size || dist2 < player2.size + heart.size) {
+                    hearts.splice(index, 1);
+                    score++;
+                    scoreElement.textContent = `${score} Kalp Toplandı`;
+                    checkStoryProgress();
+                }
+
+                if (heart.y > canvas.height + 20) {
+                    hearts.splice(index, 1);
+                }
+            });
+
+            if (isCelebrating) {
+                updateCelebrationParticles();
+            }
+
+            const spawnRate = isMobile ? 0.015 : 0.02;
+            if (Math.random() < spawnRate) {
+                spawnHeart();
+            }
+        }
+
+        function checkStoryProgress() {
+            if (score >= 100 && !hasShown100Hearts) {
+                hasShown100Hearts = true;
+                isCelebrating = true;
+                createCelebrationParticles();
+                showStory(stories[stories.length - 1].text, true);
+                return;
+            }
+
+            for (let i = stories.length - 2; i > currentStoryIndex; i--) {
+                if (score >= stories[i].hearts) {
+                    currentStoryIndex = i;
+                    showStory(stories[i].text, false);
+                    break;
+                }
+            }
+        }
+
+        function showStory(text, isCelebration = false) {
+            gameStarted = false;
+            storyText.innerHTML = text;
+            if (isCelebration) {
+                storyText.classList.add('celebration');
+            } else {
+                storyText.classList.remove('celebration');
+            }
+            startButton.textContent = 'DEVAM ET ❤️';
+            overlay.classList.remove('hidden');
+            overlay.style.animation = 'none';
+            setTimeout(() => {
+                overlay.style.animation = '';
+            }, 10);
+        }
+
+        // Draw everything
+        function draw() {
+            ctx.fillStyle = '#1a1a2e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            drawStars();
+
+            if (isCelebrating) {
+                drawCelebrationParticles();
+            }
+
+            drawConnectionLine();
+            drawPixelCharacter(player1.x, player1.y, player1.size, player1.color);
+            drawPixelCharacter(player2.x, player2.y, player2.size, player2.color);
+
+            hearts.forEach(heart => {
+                drawHeart(heart.x, heart.y, heart.size);
+            });
+        }
+
+        // Game loop
+        function gameLoop() {
+            update();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Event listeners
+        startButton.addEventListener('click', () => {
+            console.log('[v0] Start button clicked');
+            gameStarted = true;
+            overlay.classList.add('hidden');
+        });
+
+        document.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+
+        // Touch controls
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            touchStartX = touch.clientX - rect.left;
+            touchStartY = touch.clientY - rect.top;
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (!gameStarted) return;
+
+            const touch = e.touches[0];
+            const rect = canvas.getBoundingClientRect();
+            const touchX = touch.clientX - rect.left;
+            const touchY = touch.clientY - rect.top;
+
+            const deltaX = touchX - touchStartX;
+            const deltaY = touchY - touchStartY;
+
+            const speed = 0.5;
+            player1.x = Math.max(player1.size, Math.min(canvas.width - player1.size, player1.x + deltaX * speed));
+            player1.y = Math.max(player1.size, Math.min(canvas.height - player1.size, player1.y + deltaY * speed));
+            player2.x = Math.max(player2.size, Math.min(canvas.width - player2.size, player2.x + deltaX * speed));
+            player2.y = Math.max(player2.size, Math.min(canvas.height - player2.size, player2.y + deltaY * speed));
+
+            touchStartX = touchX;
+            touchStartY = touchY;
+        });
+
+        console.log('[v0] Starting game loop...');
+        gameLoop();
+    </script>
+</body>
+</html>
